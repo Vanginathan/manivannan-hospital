@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Panel - Manivannan Hospital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f4c75;
+            --blue: #1b6ca8;
+            --teal: #0d7377;
+            --green: #27ae60;
+            --red: #e74c3c;
+            --amber: #f39c12;
+            --white: #fff;
+            --off: #f0f4f8;
+            --text: #1a2332;
+            --muted: #6b7c93;
+            --border: #dde3ec;
+            --radius: 14px;
+            --font: 'Baloo 2', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--off);
+            color: var(--text);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* LOGIN */
+        #loginScreen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            padding: 1rem
+        }
+
+        .login-box {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            text-align: center
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            margin-bottom: .5rem
+        }
+
+        .login-box h2 {
+            color: var(--navy);
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: .25rem
+        }
+
+        .login-box p {
+            color: var(--muted);
+            font-size: .875rem;
+            margin-bottom: 1.5rem
+        }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: .75rem;
+            margin-bottom: 1.5rem
+        }
+
+        .pin-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2.5px solid var(--border);
+            background: var(--white);
+            transition: all .15s
+        }
+
+        .pin-dot.filled {
+            background: var(--navy);
+            border-color: var(--navy)
+        }
+
+        .pin-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .75rem;
+            margin-bottom: 1rem
+        }
+
+        .pin-key {
+            padding: 1rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: var(--font);
+            background: var(--off);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .1s;
+            color: var(--text)
+        }
+
+        .pin-key:active {
+            background: var(--navy);
+            color: var(--white);
+            transform: scale(.95)
+        }
+
+        .pin-key.clear {
+            background: #fff5f5;
+            border-color: #fecaca;
+            color: var(--red)
+        }
+
+        .pin-key.zero {
+            grid-column: 2
+        }
+
+        .login-error {
+            color: var(--red);
+            font-size: .85rem;
+            font-weight: 600;
+            min-height: 1.4rem;
+            margin-top: .5rem
+        }
+
+        .login-hint {
+            font-size: .75rem;
+            color: var(--muted);
+            margin-top: .5rem
+        }
+
+        /* APP */
+        #app {
+            display: none;
+            flex-direction: column;
+            min-height: 100dvh
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: var(--white);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .hdr-title {
+            font-size: 1.1rem;
+            font-weight: 800
+        }
+
+        .hdr-sub {
+            font-size: .75rem;
+            opacity: .75
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, .15);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, .3);
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        main {
+            flex: 1;
+            padding: 1.25rem 1rem;
+            max-width: 640px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem
+        }
+
+        /* CURRENT CARD */
+        .current-card {
+            background: linear-gradient(135deg, var(--teal), #14a085);
+            color: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 24px rgba(13, 115, 119, .3)
+        }
+
+        .cur-info .label {
+            font-size: .78rem;
+            opacity: .8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em
+        }
+
+        .cur-num {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1
+        }
+
+        .cur-name {
+            font-size: .9rem;
+            opacity: .9;
+            margin-top: .25rem
+        }
+
+        .btn-next {
+            background: rgba(255, 255, 255, .2);
+            color: var(--white);
+            border: 2px solid rgba(255, 255, 255, .4);
+            padding: .85rem 1.4rem;
+            border-radius: 10px;
+            font-family: var(--font);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s;
+            white-space: nowrap
+        }
+
+        .btn-next:hover {
+            background: rgba(255, 255, 255, .3)
+        }
+
+        .btn-next:active {
+            transform: scale(.96)
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .75rem
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1rem .75rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .05)
+        }
+
+        .s-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--navy)
+        }
+
+        .s-num.g {
+            color: var(--green)
+        }
+
+        .s-num.a {
+            color: var(--amber)
+        }
+
+        .s-lbl {
+            font-size: .7rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .2rem
+        }
+
+        /* CARD */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .05)
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .form-group {
+            margin-bottom: .9rem
+        }
+
+        label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: .35rem;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        input[type=text],
+        select {
+            width: 100%;
+            padding: .8rem 1rem;
+            font-size: 1rem;
+            font-family: var(--font);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            transition: border-color .2s;
+            background: var(--white)
+        }
+
+        input[type=text]:focus,
+        select:focus {
+            border-color: var(--blue)
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: .95rem;
+            background: var(--navy);
+            color: var(--white);
+            border: none;
+            border-radius: 10px;
+            font-family: var(--font);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s;
+            margin-top: .5rem
+        }
+
+        .btn-primary:hover {
+            background: var(--blue)
+        }
+
+        .btn-primary:active {
+            transform: scale(.98)
+        }
+
+        .btn-primary:disabled {
+            opacity: .55;
+            cursor: not-allowed
+        }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: var(--white);
+            padding: .85rem 1.5rem;
+            border-radius: 10px;
+            font-size: .9rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+            transition: transform .3s ease;
+            z-index: 9999;
+            white-space: nowrap;
+            max-width: 90vw
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0)
+        }
+
+        #toast.success {
+            background: var(--green)
+        }
+
+        #toast.error {
+            background: var(--red)
+        }
+
+        #toast.warn {
+            background: var(--amber)
+        }
+
+        /* TABLE */
+        .queue-table-wrap {
+            overflow-x: auto;
+            margin-top: .5rem
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .875rem
+        }
+
+        th {
+            background: var(--off);
+            padding: .6rem .75rem;
+            text-align: left;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--muted);
+            font-weight: 700;
+            border-bottom: 2px solid var(--border)
+        }
+
+        td {
+            padding: .75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle
+        }
+
+        tr:last-child td {
+            border-bottom: none
+        }
+
+        tr:hover td {
+            background: #f8fafc
+        }
+
+        .t-num {
+            font-weight: 800;
+            color: var(--navy);
+            font-size: 1rem
+        }
+
+        .t-badge {
+            font-size: .7rem;
+            font-weight: 700;
+            padding: .2rem .6rem;
+            border-radius: 20px;
+            text-transform: uppercase
+        }
+
+        .b-w {
+            background: #fff8e1;
+            color: #e65100
+        }
+
+        .b-p {
+            background: #e8f5e9;
+            color: #1b5e20
+        }
+
+        .b-d {
+            background: #e3f2fd;
+            color: #0d47a1
+        }
+
+        .b-s {
+            background: #fce4ec;
+            color: #880e4f
+        }
+
+        .btn-skip {
+            background: #fff5f5;
+            color: var(--red);
+            border: 1px solid #fecaca;
+            padding: .3rem .7rem;
+            border-radius: 6px;
+            font-family: var(--font);
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .btn-skip:hover {
+            background: #fee2e2
+        }
+
+        .btn-danger {
+            background: #fff5f5;
+            color: var(--red);
+            border: 2px solid #fecaca;
+            padding: .7rem 1rem;
+            border-radius: 10px;
+            font-family: var(--font);
+            font-size: .875rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            text-align: center;
+            font-size: .78rem;
+            color: var(--muted);
+            padding: .5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem
+        }
+
+        .s-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite
+        }
+
+        .s-dot.off {
+            background: var(--red);
+            animation: none
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        @media(max-width:400px) {
+            .form-row {
+                grid-template-columns: 1fr
+            }
+
+            .current-card {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center
+            }
+
+            .btn-next {
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <div class="login-icon">🔐</div>
+            <h2>Nurse Panel</h2>
+            <p>Enter your 6-digit PIN</p>
+            <div class="pin-display">
+                <div class="pin-dot" id="d0"></div>
+                <div class="pin-dot" id="d1"></div>
+                <div class="pin-dot" id="d2"></div>
+                <div class="pin-dot" id="d3"></div>
+                <div class="pin-dot" id="d4"></div>
+                <div class="pin-dot" id="d5"></div>
+            </div>
+            <div class="pin-pad">
+                <button class="pin-key" onclick="pinPress('1')">1</button>
+                <button class="pin-key" onclick="pinPress('2')">2</button>
+                <button class="pin-key" onclick="pinPress('3')">3</button>
+                <button class="pin-key" onclick="pinPress('4')">4</button>
+                <button class="pin-key" onclick="pinPress('5')">5</button>
+                <button class="pin-key" onclick="pinPress('6')">6</button>
+                <button class="pin-key" onclick="pinPress('7')">7</button>
+                <button class="pin-key" onclick="pinPress('8')">8</button>
+                <button class="pin-key" onclick="pinPress('9')">9</button>
+                <button class="pin-key clear" onclick="pinClear()">✕</button>
+                <button class="pin-key zero" onclick="pinPress('0')">0</button>
+                <button class="pin-key" onclick="pinBack()">⌫</button>
+            </div>
+            <div class="login-error" id="loginError"></div>
+            <div class="login-hint">Default PIN: 1 2 3 4 5 6</div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+        <header>
+            <div>
+                <div class="hdr-title">🏥 Nurse Panel</div>
+                <div class="hdr-sub">Manivannan Hospital · Chinnasalem</div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </header>
+
+        <main>
+            <div class="current-card">
+                <div class="cur-info">
+                    <div class="label">🟢 Now Serving</div>
+                    <div class="cur-num" id="curNum">--</div>
+                    <div class="cur-name" id="curName">No active patient</div>
+                </div>
+                <button class="btn-next" onclick="nextToken()">Next ➡</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="s-num" id="sTotal">0</div>
+                    <div class="s-lbl">Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="s-num a" id="sWait">0</div>
+                    <div class="s-lbl">Waiting</div>
+                </div>
+                <div class="stat-card">
+                    <div class="s-num g" id="sDone">0</div>
+                    <div class="s-lbl">Done</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">➕ Give New Token</div>
+                <form id="addForm" onsubmit="addToken(event)">
+                    <div class="form-group">
+                        <label>Patient Name *</label>
+                        <input type="text" id="fName" placeholder="Full name" maxlength="50" required
+                            autocomplete="off">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Village / Area *</label>
+                            <input type="text" id="fVillage" placeholder="e.g. Kallakurichi" maxlength="50" required
+                                autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Doctor *</label>
+                            <select id="fDoctor" required>
+                                <option value="">Select Doctor</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="addBtn">🎫 Issue Token</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Today's Queue</div>
+                <div class="queue-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Village</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueBody">
+                            <tr class="empty-row">
+                                <td colspan="6">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⚠️ End of Day</div>
+                <button class="btn-danger" onclick="resetDay()">🔄 Reset Queue for New Day</button>
+            </div>
+        </main>
+
+        <div class="status-bar">
+            <div class="s-dot" id="sDot"></div>
+            <span id="sText">Connecting...</span>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ── CONFIG — CHANGE API_URL TO YOUR GOOGLE APPS SCRIPT URL ──────────────────
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxT5Q9BFkqT-9u27F_VdOZQf6Fw-eCeBJEODHXaIYtgKiOXJTNf4B4nsxpbfWuaI8SkCw/exec';
+
+        // PIN hash stored locally — no server round trip needed for login
+        // This is SHA-256 of "123456"
+        // To change PIN: go to https://emn178.github.io/online-tools/sha256.html
+        // Type your new PIN → copy hash → replace the value below
+        const CORRECT_PIN_HASH = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+
+        // ── PIN LOGIN (100% local, no network needed) ────────────────────────────────
+        let pin = '';
+        let adminPin = '';
+        let attempts = 0;
+        let lockUntil = 0;
+
+        async function sha256(msg) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function pinPress(d) {
+            if (Date.now() < lockUntil) return;
+            if (pin.length >= 6) return;
+            pin += d;
+            updateDots();
+            if (pin.length === 6) setTimeout(tryLogin, 150);
+        }
+        function pinBack() { pin = pin.slice(0, -1); updateDots(); }
+        function pinClear() { pin = ''; updateDots(); document.getElementById('loginError').textContent = ''; }
+
+        function updateDots() {
+            for (let i = 0; i < 6; i++)
+                document.getElementById('d' + i).className = 'pin-dot' + (i < pin.length ? ' filled' : '');
+        }
+
+        async function tryLogin() {
+            if (Date.now() < lockUntil) {
+                const s = Math.ceil((lockUntil - Date.now()) / 1000);
+                showError(`Locked. Wait ${s}s.`); pin = ''; updateDots(); return;
+            }
+
+            const h = await sha256(pin);
+
+            if (h === CORRECT_PIN_HASH) {
+                // ✅ PIN correct — login locally, no API call needed
+                adminPin = pin;
+                attempts = 0;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('app').style.display = 'flex';
+                loadData();
+                setInterval(loadData, 20000);
+            } else {
+                attempts++;
+                if (attempts >= 5) {
+                    lockUntil = Date.now() + 60000;
+                    showError('Too many attempts. Locked 60s.');
+                } else {
+                    showError(`Wrong PIN. ${5 - attempts} attempts left.`);
+                    navigator.vibrate && navigator.vibrate([100, 50, 100]);
+                }
+                pin = ''; updateDots();
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('loginError').textContent = msg;
+        }
+
+        function logout() {
+            if (!confirm('Logout?')) return;
+            adminPin = ''; pin = '';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+            updateDots();
+            document.getElementById('loginError').textContent = '';
+        }
+
+        // ── API ──────────────────────────────────────────────────────────────────────
+        async function api(params) {
+            const url = new URL(API_URL);
+            // Send PIN with every admin request for server-side verification too
+            url.searchParams.set('pin', adminPin);
+            Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+            const res = await fetch(url.toString(), { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        // ── LOAD DATA ────────────────────────────────────────────────────────────────
+        async function loadData() {
+            try {
+                const data = await api({ action: 'getAdmin' });
+                if (!data.ok) { setStatus(false); return; }
+
+                const q = data.queue;
+                document.getElementById('sTotal').textContent = q.total || 0;
+                document.getElementById('sWait').textContent = q.waiting || 0;
+                document.getElementById('sDone').textContent = q.done || 0;
+
+                const cur = q.current || 0;
+                document.getElementById('curNum').textContent = cur > 0 ? cur : '--';
+                const curTok = (q.tokens || []).find(t => t.num === cur);
+                document.getElementById('curName').textContent =
+                    curTok ? `${curTok.name} · ${curTok.doctor}` : 'No active patient';
+
+                // Doctors dropdown
+                const sel = document.getElementById('fDoctor');
+                const prev = sel.value;
+                sel.innerHTML = '<option value="">Select Doctor</option>';
+                (data.doctors || []).filter(d => d.avail).forEach(d => {
+                    const o = document.createElement('option');
+                    o.value = d.name;
+                    o.textContent = `${d.name} (${d.spec})`;
+                    sel.appendChild(o);
+                });
+                if (prev) sel.value = prev;
+
+                renderTable(q.tokens || [], cur);
+                setStatus(true);
+
+            } catch (e) {
+                setStatus(false);
+                console.error(e);
+            }
+        }
+
+        // ── TABLE ────────────────────────────────────────────────────────────────────
+        function renderTable(tokens, current) {
+            const body = document.getElementById('queueBody');
+            if (!tokens.length) {
+                body.innerHTML = '<tr class="empty-row"><td colspan="6">No patients today</td></tr>';
+                return;
+            }
+            body.innerHTML = tokens.map(t => {
+                const isCur = t.num === current;
+                const badge = badgeFor(t.status, isCur);
+                const canSkip = t.status === 'WAITING' && !isCur;
+                return `<tr style="${isCur ? 'background:#f0fdf4;font-weight:700' : ''}">
+      <td><span class="t-num">${t.num}</span></td>
+      <td>${esc(t.name)}</td>
+      <td>${esc(t.village)}</td>
+      <td>${esc(t.doctor)}</td>
+      <td><span class="t-badge ${badge.cls}">${badge.label}</span></td>
+      <td>${canSkip ? `<button class="btn-skip" onclick="skipToken(${t.num})">Skip</button>` : ''}</td>
+    </tr>`;
+            }).join('');
+        }
+
+        function badgeFor(status, isCur) {
+            if (isCur) return { cls: 'b-p', label: '▶ Now' };
+            if (status === 'DONE') return { cls: 'b-d', label: '✓ Done' };
+            if (status === 'SKIPPED') return { cls: 'b-s', label: 'Skipped' };
+            return { cls: 'b-w', label: 'Waiting' };
+        }
+
+        // ── ACTIONS ──────────────────────────────────────────────────────────────────
+        async function addToken(e) {
+            e.preventDefault();
+            const btn = document.getElementById('addBtn');
+            const name = document.getElementById('fName').value.trim();
+            const village = document.getElementById('fVillage').value.trim();
+            const doctor = document.getElementById('fDoctor').value;
+            if (!name || !village || !doctor) { showToast('Fill all fields', 'error'); return; }
+            btn.disabled = true; btn.textContent = 'Issuing...';
+            try {
+                const d = await api({ action: 'addToken', name, village, doctor });
+                if (!d.ok) throw new Error(d.error);
+                showToast(`✅ Token ${d.token} — ${d.name}`, 'success');
+                document.getElementById('addForm').reset();
+                await loadData();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = '🎫 Issue Token'; }
+        }
+
+        async function nextToken() {
+            try {
+                const d = await api({ action: 'nextToken' });
+                if (!d.ok) { showToast(d.error || 'No more patients', 'warn'); return; }
+                showToast(`▶ Now serving Token ${d.current}`, 'success');
+                await loadData();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function skipToken(num) {
+            if (!confirm(`Skip token ${num}?`)) return;
+            try {
+                await api({ action: 'skipToken', token: num });
+                showToast(`Token ${num} skipped`, 'warn');
+                await loadData();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function resetDay() {
+            if (!confirm('Reset entire queue for today?')) return;
+            if (!confirm('CONFIRM — all today\'s data will be cleared.')) return;
+            try {
+                await api({ action: 'resetDay' });
+                showToast('Queue reset', 'success');
+                await loadData();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ── HELPERS ──────────────────────────────────────────────────────────────────
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.className = `show ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.className = ''; }, 3500);
+        }
+
+        function setStatus(online) {
+            document.getElementById('sDot').className = 's-dot' + (online ? '' : ' off');
+            document.getElementById('sText').textContent = online ? 'Live · Connected' : 'Connection lost · Retrying...';
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+
+</html>

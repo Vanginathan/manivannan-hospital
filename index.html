@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ta-IN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manivannan Hospital - Token Queue Status">
+    <meta name="theme-color" content="#0f4c75">
+    <title>Manivannan Hospital - Queue</title>
+
+    <!-- Preconnect for fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ── DESIGN TOKENS ─────────────────────────────── */
+        :root {
+            --navy: #0f4c75;
+            --blue: #1b6ca8;
+            --teal: #0d7377;
+            --gold: #f6a623;
+            --green: #27ae60;
+            --red: #e74c3c;
+            --amber: #f39c12;
+            --white: #ffffff;
+            --off: #f0f4f8;
+            --text: #1a2332;
+            --muted: #6b7c93;
+            --radius: 16px;
+            --font: 'Baloo 2', 'Noto Sans Tamil', sans-serif;
+        }
+
+        /* ── RESET ─────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--off);
+            color: var(--text);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER ────────────────────────────────────── */
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            color: var(--white);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 4px 20px rgba(15, 76, 117, 0.3);
+        }
+
+        .hospital-name {
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hospital-name span {
+            font-size: 1.5em;
+        }
+
+        .header-sub {
+            font-size: 0.75rem;
+            opacity: 0.75;
+            margin-top: 2px;
+        }
+
+        .clock {
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        /* ── MAIN ──────────────────────────────────────── */
+        main {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ── NOW SERVING CARD ──────────────────────────── */
+        .now-serving {
+            background: linear-gradient(135deg, var(--teal) 0%, #14a085 100%);
+            color: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 8px 32px rgba(13, 115, 119, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .now-serving::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .now-serving-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            opacity: 0.85;
+            margin-bottom: 0.5rem;
+        }
+
+        .now-serving-num {
+            font-size: clamp(4rem, 18vw, 6rem);
+            font-weight: 800;
+            line-height: 1;
+            margin: 0.25rem 0;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .now-serving-name {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        /* ── STATS ROW ─────────────────────────────────── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1rem 0.75rem;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-num {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1;
+        }
+
+        .stat-num.green {
+            color: var(--green);
+        }
+
+        .stat-num.amber {
+            color: var(--amber);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 0.3rem;
+        }
+
+        /* ── CHECK YOUR TOKEN ──────────────────────────── */
+        .check-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .token-input-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .token-input {
+            flex: 1;
+            padding: 0.85rem 1rem;
+            font-size: 1.1rem;
+            font-family: var(--font);
+            font-weight: 600;
+            border: 2.5px solid #dde3ec;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+            color: var(--text);
+            width: 100%;
+        }
+
+        .token-input:focus {
+            border-color: var(--blue);
+        }
+
+        .token-input::placeholder {
+            font-weight: 400;
+            color: #b0bac8;
+        }
+
+        .btn-check {
+            padding: 0.85rem 1.25rem;
+            background: var(--navy);
+            color: var(--white);
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: var(--font);
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-check:active {
+            transform: scale(0.97);
+        }
+
+        .btn-check:hover {
+            background: var(--blue);
+        }
+
+        /* Token result */
+        .token-result {
+            margin-top: 1rem;
+            padding: 1.25rem;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .token-result.show {
+            display: block;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .token-result.waiting {
+            background: #fff8e1;
+            border-left: 4px solid var(--amber);
+        }
+
+        .token-result.progress {
+            background: #e8f5e9;
+            border-left: 4px solid var(--green);
+        }
+
+        .token-result.done {
+            background: #e3f2fd;
+            border-left: 4px solid var(--blue);
+        }
+
+        .token-result.error {
+            background: #ffebee;
+            border-left: 4px solid var(--red);
+        }
+
+        .result-status {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .result-detail {
+            font-size: 0.9rem;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .result-ahead {
+            display: inline-block;
+            margin-top: 0.5rem;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ── QUEUE LIST ─────────────────────────────────── */
+        .queue-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.25rem;
+        }
+
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.75rem;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            background: var(--off);
+            transition: background 0.2s;
+        }
+
+        .queue-item.current {
+            background: #e8f5e9;
+            border: 2px solid var(--green);
+        }
+
+        .queue-item.done {
+            opacity: 0.45;
+        }
+
+        .q-num {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--navy);
+            min-width: 2.5rem;
+        }
+
+        .q-num.current-num {
+            color: var(--green);
+        }
+
+        .q-info {
+            flex: 1;
+        }
+
+        .q-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .q-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .q-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-waiting {
+            background: #fff8e1;
+            color: #e65100;
+        }
+
+        .badge-progress {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .badge-done {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .badge-skipped {
+            background: #fce4ec;
+            color: #880e4f;
+        }
+
+        /* ── REFRESH STATUS ─────────────────────────────── */
+        .refresh-bar {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        .refresh-dot.offline {
+            background: var(--red);
+            animation: none;
+        }
+
+        /* ── FOOTER ─────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+            border-top: 1px solid #dde3ec;
+        }
+
+        footer a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ── LOADING SKELETON ───────────────────────────── */
+        .skeleton {
+            background: linear-gradient(90deg, #e0e7ef 25%, #f0f4f8 50%, #e0e7ef 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 8px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* ── ANIMATIONS ─────────────────────────────────── */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200%
+            }
+
+            100% {
+                background-position: -200%
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.6
+            }
+        }
+
+        .in-progress-blink {
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        /* ── RESPONSIVE ─────────────────────────────────── */
+        @media(max-width:360px) {
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+
+            .stat-num {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <div class="hospital-name"><span>🏥</span> Manivannan Hospital</div>
+            <div class="header-sub">Chinnasalem · Token Queue</div>
+        </div>
+        <div class="clock" id="clock">--:--</div>
+    </header>
+
+    <main>
+
+        <!-- NOW SERVING -->
+        <div class="now-serving" id="nowServing">
+            <div class="now-serving-label">🟢 Now Serving</div>
+            <div class="now-serving-num" id="currentNum">--</div>
+            <div class="now-serving-name" id="currentName">Loading...</div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-num" id="statTotal">--</div>
+                <div class="stat-label">Total Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num amber" id="statWaiting">--</div>
+                <div class="stat-label">Waiting</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num green" id="statDone">--</div>
+                <div class="stat-label">Done</div>
+            </div>
+        </div>
+
+        <!-- CHECK TOKEN -->
+        <div class="check-section">
+            <div class="section-title">🎫 Check Your Token</div>
+            <div class="token-input-row">
+                <input type="number" class="token-input" id="tokenInput" placeholder="Enter token number" min="1"
+                    max="999" inputmode="numeric">
+                <button class="btn-check" onclick="checkToken()">Check</button>
+            </div>
+            <div class="token-result" id="tokenResult"></div>
+        </div>
+
+        <!-- QUEUE LIST -->
+        <div class="queue-section">
+            <div class="section-title">📋 Today's Queue</div>
+            <div class="queue-list" id="queueList">
+                <div class="skeleton" style="height:52px"></div>
+                <div class="skeleton" style="height:52px;opacity:0.7"></div>
+                <div class="skeleton" style="height:52px;opacity:0.4"></div>
+            </div>
+        </div>
+
+        <!-- REFRESH STATUS -->
+        <div class="refresh-bar">
+            <div class="refresh-dot" id="refreshDot"></div>
+            <span id="refreshText">Connecting...</span>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>Manivannan Hospital, Chinnasalem &nbsp;·&nbsp; <a href="admin.html">Staff Login</a></p>
+    </footer>
+
+    <script>
+        // ── CONFIG ──────────────────────────────────────────────────────────────────
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxT5Q9BFkqT-9u27F_VdOZQf6Fw-eCeBJEODHXaIYtgKiOXJTNf4B4nsxpbfWuaI8SkCw/exec'
+        const REFRESH_MS = 15000; // 15 seconds
+
+        // ── STATE ───────────────────────────────────────────────────────────────────
+        let lastData = null;
+        let isOnline = false;
+        let refreshTimer;
+
+        // ── CLOCK ───────────────────────────────────────────────────────────────────
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ── API CALL ────────────────────────────────────────────────────────────────
+        async function apiFetch(params) {
+            const url = new URL(API_URL);
+            Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+            const res = await fetch(url.toString(), { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        // ── LOAD QUEUE ───────────────────────────────────────────────────────────────
+        async function loadQueue() {
+            try {
+                const data = await apiFetch({ action: 'getQueue' });
+                if (!data.ok) throw new Error(data.error);
+
+                lastData = data;
+                isOnline = true;
+
+                // Update Now Serving
+                const cur = data.current || 0;
+                document.getElementById('currentNum').textContent = cur > 0 ? cur : '--';
+
+                // Find current patient name
+                const curToken = data.tokens?.find(t => t.num === cur);
+                document.getElementById('currentName').textContent =
+                    curToken ? `${curToken.name} · ${curToken.doctor}` : (cur > 0 ? '' : 'No patients yet');
+
+                // Stats
+                document.getElementById('statTotal').textContent = data.total || 0;
+                document.getElementById('statWaiting').textContent = data.waiting || 0;
+                document.getElementById('statDone').textContent = data.done || 0;
+
+                // Queue list
+                renderQueue(data.tokens || [], cur);
+
+                // Online indicator
+                setOnline(true, data.time);
+
+            } catch (e) {
+                setOnline(false, null);
+                console.error('Queue load failed:', e);
+            }
+        }
+
+        // ── RENDER QUEUE ─────────────────────────────────────────────────────────────
+        function renderQueue(tokens, current) {
+            const list = document.getElementById('queueList');
+
+            if (!tokens.length) {
+                list.innerHTML = '<div class="empty-msg">No patients registered today yet.</div>';
+                return;
+            }
+
+            // Show only: last 2 done + current + next 6 waiting
+            const done = tokens.filter(t => t.status === 'DONE' || t.status === 'SKIPPED').slice(-2);
+            const active = tokens.filter(t => t.num === current);
+            const waiting = tokens.filter(t => t.status === 'WAITING' && t.num > current).slice(0, 6);
+            const show = [...done, ...active, ...waiting];
+
+            if (!show.length) {
+                list.innerHTML = '<div class="empty-msg">Queue is empty.</div>';
+                return;
+            }
+
+            list.innerHTML = show.map(t => {
+                const isCur = t.num === current;
+                const isDone = t.status === 'DONE' || t.status === 'SKIPPED';
+                const badge = getBadge(t.status, isCur);
+
+                return `
+      <div class="queue-item ${isCur ? 'current' : ''} ${isDone ? 'done' : ''}">
+        <div class="q-num ${isCur ? 'current-num' : ''}">${String(t.num).padStart(2, '0')}</div>
+        <div class="q-info">
+          <div class="q-name">${esc(t.name)}</div>
+          <div class="q-sub">${esc(t.village)} · ${esc(t.doctor)}</div>
+        </div>
+        <span class="q-badge ${badge.cls}">${badge.label}</span>
+      </div>`;
+            }).join('');
+        }
+
+        function getBadge(status, isCurrent) {
+            if (isCurrent) return { cls: 'badge-progress', label: '▶ Now' };
+            if (status === 'DONE') return { cls: 'badge-done', label: '✓ Done' };
+            if (status === 'SKIPPED') return { cls: 'badge-skipped', label: '⟳ Skip' };
+            return { cls: 'badge-waiting', label: '⏳ Wait' };
+        }
+
+        // ── CHECK TOKEN ──────────────────────────────────────────────────────────────
+        async function checkToken() {
+            const input = document.getElementById('tokenInput');
+            const res = document.getElementById('tokenResult');
+            const num = parseInt(input.value);
+
+            if (!num || num < 1 || num > 999) {
+                showResult(res, 'error', '❌ Invalid', 'Please enter a valid token number (1-999).');
+                return;
+            }
+
+            res.className = 'token-result show waiting';
+            res.innerHTML = '<div class="result-status">Checking...</div>';
+
+            try {
+                const data = await apiFetch({ action: 'getToken', token: num });
+
+                if (!data.ok) {
+                    showResult(res, 'error', '❌ Not Found', 'This token was not found for today. Please check the number.');
+                    return;
+                }
+
+                if (data.status === 'DONE') {
+                    showResult(res, 'done', '✅ Consultation Done',
+                        `Token ${num} · ${esc(data.name)} has been seen by ${esc(data.doctor)}.`);
+                    return;
+                }
+
+                if (data.status === 'IN_PROGRESS') {
+                    showResult(res, 'progress', '🟢 Your Turn Now!',
+                        `${esc(data.name)} — please go to ${esc(data.doctor)} immediately.`, null);
+                    return;
+                }
+
+                if (data.status === 'SKIPPED') {
+                    showResult(res, 'error', '⚠️ Token Skipped',
+                        `Token ${num} was skipped. Please speak to the nurse at reception.`);
+                    return;
+                }
+
+                // WAITING
+                const aheadText = data.ahead === 0
+                    ? 'You are next!'
+                    : `${data.ahead} patient${data.ahead > 1 ? 's' : ''} ahead · ~${data.estMins} min wait`;
+
+                showResult(res, 'waiting', `🎫 Token ${num} · Waiting`,
+                    `${esc(data.name)} · ${esc(data.doctor)}<br>Now serving: <strong>${data.current || '--'}</strong>`,
+                    aheadText);
+
+            } catch (e) {
+                showResult(res, 'error', '❌ Error', 'Could not check token. Please try again.');
+            }
+        }
+
+        function showResult(el, type, title, detail, badge) {
+            el.className = `token-result show ${type}`;
+            el.innerHTML = `
+    <div class="result-status">${title}</div>
+    <div class="result-detail">${detail}</div>
+    ${badge ? `<div class="result-ahead">${badge}</div>` : ''}
+  `;
+        }
+
+        // ── HELPERS ──────────────────────────────────────────────────────────────────
+        function esc(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function setOnline(online, time) {
+            const dot = document.getElementById('refreshDot');
+            const text = document.getElementById('refreshText');
+            isOnline = online;
+            dot.className = 'refresh-dot' + (online ? '' : ' offline');
+            text.textContent = online
+                ? `Live · Updated ${time || new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
+                : 'Connection lost · Retrying...';
+        }
+
+        // ── ENTER KEY FOR TOKEN CHECK ─────────────────────────────────────────────────
+        document.getElementById('tokenInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') checkToken();
+        });
+
+        // ── AUTO REFRESH ─────────────────────────────────────────────────────────────
+        function startRefresh() {
+            loadQueue();
+            refreshTimer = setInterval(loadQueue, REFRESH_MS);
+        }
+
+        // Pause refresh when page is hidden (saves battery on phones)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                clearInterval(refreshTimer);
+            } else {
+                startRefresh();
+            }
+        });
+
+        // Start
+        startRefresh();
+    </script>
+</body>
+
+</html>
